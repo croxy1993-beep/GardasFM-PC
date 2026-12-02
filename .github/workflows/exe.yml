@@ -23,11 +23,10 @@ jobs:
           python-version: "3.12"
 
       - name: PyInstaller kurulumu
-        run: pip install pyinstaller
+      - run: pip install pyinstaller customtkinter
 
       - name: EXE derle
-        run: pyinstaller --onefile --noconsole --icon=logo.ico --add-data "logo.png;." gardas_fm.py -n GardasFM
-
+         run: pyinstaller --onefile --noconsole --collect-all customtkinter --icon=logo.ico --add-data "logo.png;." gardas_fm.py -n GardasFM
       - name: Release olarak yayınla
         uses: softprops/action-gh-release@v2
         with:
