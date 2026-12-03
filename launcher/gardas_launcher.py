@@ -32,6 +32,9 @@ NOWIN = 0x08000000                                   # CREATE_NO_WINDOW
 DETACH = 0x00000008 | 0x00000200                     # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
 STEPS = ["Python", "Ses motoru (VLC)", "Paketler", "Gardaş FM"]
 
+ACTIVE_PY = PY_DIR / "python.exe"
+ACTIVE_PYW = PY_DIR / "pythonw.exe"
+
 
 def log(msg):
     try:
@@ -85,8 +88,46 @@ def run(cmd, timeout=None, **kw):
         return subprocess.CompletedProcess(cmd, 124, b"", b"zaman asimi")
 
 
-def py_ok():
-    return (PY_DIR / "pythonw.exe").exists() and run([str(PY_DIR / "python.exe"), "-c", "import tkinter, ssl, sqlite3"], timeout=90).returncode == 0
+def _probe_python(cmd_prefix):
+    res = run([*cmd_prefix, "-c", "import sys, tkinter, ssl, sqlite3; print(sys.executable)"], timeout=60)
+    if res.returncode != 0:
+        return None
+    exe_str = res.stdout.decode("utf-8", errors="replace").strip().splitlines()
+    if not exe_str:
+        return None
+    py_exe = Path(exe_str[-1].strip())
+    if not py_exe.exists():
+        return None
+    pyw_exe = py_exe.with_name("pythonw.exe")
+    return py_exe, (pyw_exe if pyw_exe.exists() else py_exe)
+
+
+def find_existing_python():
+    candidates = [
+        [str(PY_DIR / "python.exe")],
+        ["python3.15"],
+        ["python3.12"],
+        ["python3"],
+        ["python"],
+        ["py", "-3.15"],
+        ["py", "-3.12"],
+        ["py"],
+    ]
+    for prefix in candidates:
+        if prefix[0].endswith(".exe") and not Path(prefix[0]).exists():
+            continue
+        if shutil.which(prefix[0]) is None and not Path(prefix[0]).exists():
+            continue
+        found = _probe_python(prefix)
+        if found:
+            return found
+    return None
+
+
+def py_ok(py_exe=None):
+    exe = Path(py_exe) if py_exe else ACTIVE_PY
+    pyw = exe.with_name("pythonw.exe")
+    return exe.exists() and pyw.exists() and run([str(exe), "-c", "import tkinter, ssl, sqlite3"], timeout=90).returncode == 0
 
 
 def python_nuget(ui):
@@ -113,7 +154,7 @@ def python_nuget(ui):
         pass
     ui.detail("pip hazırlanıyor...")
     run([str(PY_DIR / "python.exe"), "-m", "ensurepip", "--upgrade"], timeout=300)
-    if not py_ok():
+    if not py_ok(PY_DIR / "python.exe"):
         raise RuntimeError("hızlı Python tkinter içermiyor")
 
 
@@ -122,10 +163,11 @@ def python_installer(ui):
     run(["taskkill", "/F", "/IM", "py_kurulum.exe"], timeout=30)          # önceki takılmış kurucu varsa kapat
     shutil.rmtree(PY_DIR, ignore_errors=True)
     setup = download_any(PY_URLS, BASE / "py_kurulum.exe", ui.dl)
+    py_log = BASE / "python_kurulum.log"
     ui.prog(-1)
     p = subprocess.Popen([str(setup), "/passive", "InstallAllUsers=0", "PrependPath=0", "Include_launcher=0", "Include_test=0",
                           "Include_doc=0", "Include_tcltk=1", "Include_pip=1", f"TargetDir={PY_DIR}",
-                          "/log", str(BASE / "python_kurulum.log")])
+                          "/log", str(py_log)])
     t0 = time.time()
     while p.poll() is None:
         time.sleep(1)
@@ -138,20 +180,35 @@ def python_installer(ui):
         setup.unlink()
     except Exception:
         pass
-    if not py_ok():
-        raise RuntimeError("Python kurulamadı (kurulum bitti ama dosyalar eksik)")
+    if not py_ok(PY_DIR / "python.exe"):
+        tail = ""
+        try:
+            lines = py_log.read_text(encoding="utf-16", errors="ignore").splitlines()
+            tail = " | " + " / ".join(lines[-3:]) if lines else ""
+        except Exception:
+            pass
+        raise RuntimeError(f"Python kurulamadı (kod={p.returncode}){tail}")
 
 
 def ensure_python(ui):
-    if py_ok():
+    global ACTIVE_PY, ACTIVE_PYW
+    existing = find_existing_python()
+    if existing:
+        ACTIVE_PY, ACTIVE_PYW = existing
+        log(f"mevcut python kullanılıyor: {ACTIVE_PY}")
+        ui.detail(f"Mevcut Python bulundu: {ACTIVE_PY}")
         return
     try:
         python_nuget(ui)
+        ACTIVE_PY = PY_DIR / "python.exe"
+        ACTIVE_PYW = PY_DIR / "pythonw.exe"
         return
     except Exception as ex:
         log("hızlı yol olmadı: " + repr(ex))
     ui.detail("Hızlı yol olmadı, Python kurucusu deneniyor...")
     python_installer(ui)
+    ACTIVE_PY = PY_DIR / "python.exe"
+    ACTIVE_PYW = PY_DIR / "pythonw.exe"
 
 
 def ensure_vlc(ui):
@@ -189,7 +246,7 @@ def py_env():
 
 
 def ensure_packages(ui):
-    py = str(PY_DIR / "python.exe")
+    py = str(ACTIVE_PY)
     if run([py, "-c", IMPORT_TEST], timeout=120, env=py_env()).returncode == 0:
         return
     ui.detail("Gerekli paketler kuruluyor...")
@@ -251,17 +308,35 @@ def install_all(ui):
             raise
         ui.step(i, "bitti")
     make_shortcut()
-    MARK.write_text(json.dumps({"t": time.time()}), encoding="utf-8")
+    MARK.write_text(json.dumps({"t": time.time(), "python": str(ACTIVE_PY), "pythonw": str(ACTIVE_PYW)}), encoding="utf-8")
+
+
+def _load_saved_python():
+    global ACTIVE_PY, ACTIVE_PYW
+    if MARK.exists():
+        try:
+            data = json.loads(MARK.read_text(encoding="utf-8"))
+            p_exe = Path(data.get("python", ""))
+            pw_exe = Path(data.get("pythonw", ""))
+            if p_exe.exists() and pw_exe.exists():
+                ACTIVE_PY, ACTIVE_PYW = p_exe, pw_exe
+                return
+        except Exception:
+            pass
+    existing = find_existing_python()
+    if existing:
+        ACTIVE_PY, ACTIVE_PYW = existing
 
 
 def is_ready():
-    return MARK.exists() and (PY_DIR / "pythonw.exe").exists() and (VLC_DIR / "libvlc.dll").exists() and APP_PY.exists()
+    _load_saved_python()
+    return MARK.exists() and ACTIVE_PYW.exists() and (VLC_DIR / "libvlc.dll").exists() and APP_PY.exists()
 
 
 def launch():
-    p = subprocess.Popen([str(PY_DIR / "pythonw.exe"), str(APP_PY)], cwd=str(BASE), env=py_env(),
+    p = subprocess.Popen([str(ACTIVE_PYW), str(APP_PY)], cwd=str(BASE), env=py_env(),
                          creationflags=DETACH if os.name == "nt" else 0)
-    log("uygulama başlatıldı")
+    log(f"uygulama başlatıldı ({ACTIVE_PYW})")
     return p
 
 
