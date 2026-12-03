@@ -1,6 +1,0 @@
-DEPO YUKLEME (GardasFM-PC)
-1) Bu zip'i ac. Icindeki HER SEYI (klasorler dahil) GitHub'da Add file > Upload files sayfasina surukle, Commit changes de.
-   .github klasoru gorunmuyorsa Dosya Gezgini > Gorunum > Goster > Gizli ogeler'i ac.
-2) Actions sekmesinde "EXE kurulum paketi" calisir (3-5 dk). Yesil tik cikinca Releases > "Gardas FM Kurulum (EXE)".
-3) EXE indirme adresi: https://github.com/croxy1993-beep/GardasFM-PC/releases/download/installer/GardasFM.exe
-Not: gardas_fm.py otomatik guncellemeyi besler, launcher/ klasoru EXE kurulumunu uretir.
