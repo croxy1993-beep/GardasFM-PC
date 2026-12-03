@@ -1,0 +1,110 @@
+GARDAS FM 8.3 - BENI OKU
+=====================================
+
+NEDIR
+YouTube'dan muzik calan, favori/liste/etiket tutan, sozleri gosteren, Discord durumu ve neon cam arayuzlu
+bir masaustu muzik calar. Tek dosya: gardas_fm.py
+
+ILK KURULUM (yeni bilgisayar / arkadas)
+1) Zip'i bir klasore acin (Indirilenler yerine Belgeler ya da Masaustu daha iyi).
+2) KUR_VE_CALISTIR.bat dosyasina cift tiklayin. Python 3.13, VLC ve gerekli paketler kurulur, uygulama acilir.
+   Windows izin sorarsa EVET deyin.
+3) Sonraki acilislar: CALISTIR.bat ya da Ayarlar > Sistem > "Masaustune kisayol olustur".
+
+GUNLUK KULLANIM - KISAYOLLAR (F1 ile de gorursunuz)
+Bosluk cal/duraklat | Ctrl+Sag/Sol sonraki/onceki | Ctrl+Yukari/Asagi ses | Ctrl+F arama
+L soz modu | M mini oynatici | Q siraya ekle | D indir | F favori | R radyo | F1 yardim
+Sag tik: etiket, listeye ekle, radyo, indir. Favoriler/listeler/sirada sarkiyi fareyle tutup tasiyabilirsiniz.
+
+YENI SURUM YAYINLAMAK (GitHub otomatik guncelleme)
+1) gardas_fm.py icinde  APP_VERSION = "5.5"  satirini artirin (ornek "5.6").
+2) Ayni dosyada WHATS_NEW listesinin en ustune yeni surumun notlarini yazin.
+3) GitHub'da croxy1993-beep/GardasFM-PC deposuna gardas_fm.py'yi yukleyin (eskisinin ustune yazar).
+4) Uygulama gunde bir kez bakar; yeni surumu gorunce ekrani kilitleyip "Guncelle" karti cikarir, kurar ve
+   kendini yeniden baslatir. Ayarlar > Sistem > "Gardas FM guncellemesini denetle" ile hemen de bakabilirsiniz.
+5) Eski surumleri zorla guncellemek icin yeni dosyada  FORCE_UPDATE_BELOW = "5.6"  yazin ("Sonra" gizlenir).
+Not: .bat dosyalari ve logo.png guncellemeyle gelmez; onlari zip ile elden verin.
+
+SORUN OLURSA
+- Yeni surum acilista hata verirse uygulama kendiliginden eski surume doner (gardas_fm.py.bozuk saklanir).
+- Elle geri donmek icin: gardas_fm.py.eski dosyasinin adini gardas_fm.py yapin.
+- Ayarlar > Hakkinda > "Teshis paketi olustur": log ve surum bilgisini zip yapar; yardim isterken onu gonderin.
+- Siyah pencerede hata yaziyorsa ekran goruntusu alin.
+
+VERILERINIZ (uygulama klasorunde, guncellemeyle silinmez)
+mix_listem.json (favoriler), calma_listeleri.json (listeler), ayarlar.json (ayarlar, etiketler), sozler.json,
+katalog.json (kataloglar), canli_katalog.json, indirilenler klasoru, yedek klasoru (son 5 otomatik yedek).
+Ayarlar > Yedek: tum bunlari tek zip'e yedekler / geri yukler.
+
+ONEMLI AYARLAR
+Gorunum: arka plan, tema, animasyon seviyesi (yavas bilgisayarda Hafif/Kapali), bildirim, neon kenar rengi.
+Sistem: guncelleme, masaustu kisayolu, yumusak gecis (fade), AudD anahtari (dinleyerek sarki bulma).
+Discord: discord.com/developers/applications > New Application > Application ID'yi yapistirin.
+
+NOTLAR
+- Cok yeni Python 3.15 kullanmayin; kurulum dosyasi kararli surumu (3.13) secer.
+- Dinleyerek sarki bulma icin audd.io anahtari gerekir; sozden bulma anahtarsiz calisir.
+- Yumusak gecis, ust uste binen crossfade degil; bitise dogru ses azalir, yeni sarki yavasca acilir.
+
+PROFIL VE KURUCU ROZETI (6.0)
+- Ayarlar > Profil > "Discord ile giris": tarayici acilir, onaylayinca ad ve profil resmi gelir. Sadece "identify" izni
+  istenir (sifre/baska izin yok). Bilgiler yalnizca o bilgisayarda saklanir.
+- Kurucu rozeti Discord KIMLIGINE gore verilir (isim taklit edilebildigi icin). Herkes giris yapinca "Dogrulanmamis" gorunur.
+  Kurucu rozetini acmak icin: kurucu giris yapar > Ayarlar > Profil > "Kimligimi kopyala" > gardas_fm.py icinde
+  FOUNDERS = [("Umut", "Dean", "BURAYA_KIMLIK"), ("Kayra", "Kayra", "BURAYA_KIMLIK")] satirinda tirnak icine yapistirir
+  > dosyayi GitHub'a yukler (APP_VERSION'u artirarak).
+- Discord uygulama kimligi (DISCORD_CLIENT_ID) kodda hazirdir. Discord portalinda OAuth2 > Redirects altinda
+  http://localhost:53682/ kayitli olmali (yapildi).
+
+6.0 YENILIKLERI
+Dinleme istatistikleri ve aylik ozet resmi (Ayarlar > Profil), Discord durumunda "YouTube'da dinle" butonu,
+liste paylasma (.gfm), .txt/.m3u disa aktarma, tekrar edenleri temizleme (Diger menusu),
+soz kaydirma ([ ve ] tuslari), sarki basina ses ayari (Ayarlar > Sistem).
+
+6.1 - ZORUNLU GIRIS
+Uygulama ilk acilista Discord girisi ister; giris yapilmadan kullanilamaz (bir kere yeterli, profil kaydedilir).
+Ilk giriste internet gerekir. Ayarlar > Profil > "Cikis yap" tekrar giris ekranini getirir.
+Not: Uygulama yerel calistigi ve kodu acik oldugu icin bu giris bir "kapi"dir, tam guvenlik degildir.
+KURUCU KIMLIKLERI: FOUNDERS listesinde Umut (Dean) kimligi dolu. Kayra'nin kimligi bos: Kayra giris yapip
+Ayarlar > Profil > "Kimligimi kopyala" ile kimligini gonderirse FOUNDERS'daki ikinci tirnagin icine yazilir.
+
+6.2 - DISCORD SUNUCU ROLU KAPISI
+gardas_fm.py dosyasinin ustunde bu satirlar var; doldurulunca kapi ACILIR (GUILD_ID bossa kapi kapali, uygulama 6.1 gibi calisir):
+  GUILD_ID = ""            -> Discord sunucu kimligi
+  ALLOWED_ROLE_IDS = []    -> izinli rol kimlikleri, ornek ["123", "456"] (dogrulanmis, moderator, yonetici, admin)
+  INVITE_URL = ""          -> kalici davet baglantisi
+  TIKTOK_NAME = ""         -> ornek "@hesapadi"
+  VERIFY_CHANNEL = "dogrulama" -> dogrulama kanalinin adi
+Kimlikleri almak: Discord Ayarlar > Gelismis > Gelistirici Modu ac; sunucuya/role sag tik > Kimligi Kopyala.
+Calisma: giris sirasinda Discord'dan "bu kisi sunucuda ve izinli rolde mi" sorulur. Rol verilince uygulama kendisi gorur
+(kod guncellemek gerekmez). Kurucular (FOUNDERS) muaftir. Rol alinirsa bir sonraki acilis kontrolunde erisim kapanir.
+Zorunlu guncelleme icin yeni surumde FORCE_UPDATE_BELOW = "6.2" yazilabilir.
+Discord Developer Portal > OAuth2 > Redirects'te http://localhost:53682/ kayitli olmali (yapildi).
+
+7.0 - YENI ARAYUZ (BETA)
+Kenar menude "Yeni arayuz (beta)" ya da F2 tusu: ayri bir uygulama penceresinde (Edge/Chrome, yoksa tarayici) yeni gorunum acilir.
+Ayni muzik, ayni listeler; bulanik cam arka plan (kapaktan renk), akici gecisler, canli sozler, isikli muzik halkasi.
+Yeni arayuz uygulamanin icindeki kucuk bir yerel sunucuyla konusur (sadece bu bilgisayardan, oturuma ozel gizli anahtarla).
+Gardas FM kapaninca pencere "Baglanti koptu" der. Sorun olursa ana arayuz aynen calismaya devam eder.
+
+8.0 - YENI ARAYUZ ARTIK ANA ARAYUZ
+Acilista yeni (web tabanli) arayuz kendiliginden acilir; baglaninca klasik pencere sistem tepsisine kucuk olur (tepsi yoksa gorev cubuguna).
+Yeni arayuzde: ana sayfa, arama (Enter), favori ve sira dugmeleri, listeler, canli sozler, kapaktan renk, animasyonlar.
+Sol altta: Ayarlar, Klasik arayuz (klasik pencereyi acar), Cikis.
+Yeni arayuz 20 saniyede acilamazsa klasik arayuz kullanilir. Kapatmak icin Ayarlar > Gorunum > "Yeni arayuz ana arayuz olsun".
+Henuz yeni arayuzde olmayanlar (Klasik arayuzde var): sarki bul, etiketler, radyo (satirdan), esitleyici, uyku zamanlayici, mini oynatici, yedek.
+
+8.1 - EXE KURULUM PAKETI
+GardasFM.exe (GitHub Releases > "installer") indirilip calistirilinca Python, VLC (tasinabilir), paketler ve uygulama
+%LOCALAPPDATA%\GardasFM klasorune otomatik kurulur (yonetici izni gerekmez). Sonraki acilislarda pencere olmadan dogrudan uygulama acilir.
+Kurulum bozulursa exe otomatik onarir. Kayit: %LOCALAPPDATA%\GardasFM\kurulum.log
+EXE'yi uretmek: depoya launcher klasorunu ve .github/workflows/exe.yml dosyasini ekle (OKU_BENI.txt).
+
+8.2 - YENI ARAYUZ EKLERI
+Tam ekran sozler: sag paneldeki dugme ya da L tusu (kapatmak: Esc). Satirlarda Indir ve Listeye ekle (...) dugmeleri,
+liste ustunde "Hepsini cal" ve "Bu listeyi indir", kenar menude "Yeni liste". Kenar menu: Kutuphane, Listelerim, Kesfet (katlanir).
+
+8.3 - YENI ARAYUZ KENDI PENCERESINDE
+Yeni arayuz artik Gardas FM'in kendi penceresinde acilir (baslik ve simge Gardas FM). Gerekli "pywebview" paketi ilk seferde kendisi kurulur.
+Pencere motoru (WebView2) yoksa ya da paket kurulamazsa eski gibi Edge/Chrome uygulama penceresi kullanilir.
+Guncelleme acilista hata verip geri alinirsa hatanin sebebi ekranda yazar ve uygulama klasorunde son_hata.txt dosyasina kaydedilir.
